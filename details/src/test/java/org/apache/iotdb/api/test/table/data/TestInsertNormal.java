@@ -28,6 +28,9 @@ import java.util.List;
  * Date：2024/12/29
  */
 public class TestInsertNormal extends BaseTestSuiteTableModel {
+    private static final String NO_FIELD_COLUMN_ERROR =
+            "507: No Field column present, please check the request";
+
     /**
      * 创建测试环境
      */
@@ -754,22 +757,6 @@ public class TestInsertNormal extends BaseTestSuiteTableModel {
     }
 
     /**
-     * 无 Field 列写入必须被产品以 507 拒绝；不能只断言“任意 StatementExecutionException”，
-     * 否则 906 region 不可用、连接异常等基础设施故障也会被当成通过。
-     */
-    private void assertNoFieldColumnRejected(Tablet tablet) {
-        try {
-            session.insert(tablet);
-            Assert.fail("无 Field 列写入应失败（507），实际未抛异常");
-        } catch (StatementExecutionException e) {
-            Assert.assertTrue(e.getMessage() != null && e.getMessage().contains("507"),
-                    "无 Field 列写入应返回 507，实际：" + e.getMessage());
-        } catch (IoTDBConnectionException e) {
-            Assert.fail("无 Field 列写入应返回 507，实际连接异常：" + e.getMessage());
-        }
-    }
-
-    /**
      * 测试使用insert方法插入全空值数据
      */
     @Test(priority = 60)
@@ -839,9 +826,24 @@ public class TestInsertNormal extends BaseTestSuiteTableModel {
             // 切换到下一行
             rowIndex++;
         }
-        // PLM 2026-11-05：产品 IT（IoTDBSessionCompressedIT）已确认无 Field 列写入返回 507，
-        // 本用例改为断言拒绝，避免把产品预期行为当成失败。
-        assertNoFieldColumnRejected(tablet);
+        // 插入数据
+        try {
+            session.insert(tablet);
+            Assert.fail("Insert without FIELD column should fail");
+        } catch (StatementExecutionException e) {
+            Assert.assertEquals(e.getMessage(), NO_FIELD_COLUMN_ERROR);
+        }
+
+        // 计算实际数据的行数
+        try (SessionDataSet dataSet = session.executeQueryStatement("select * from insertAllNull")) {
+            while (dataSet.hasNext()) {
+                dataSet.next();
+                actual++;
+            }
+        }
+        // 判断是否符合预期
+        Assert.assertEquals(
+                actual, 0, "A rejected insert without FIELD columns must not create rows");
     }
 
     /**
@@ -949,8 +951,24 @@ public class TestInsertNormal extends BaseTestSuiteTableModel {
             // 切换到下一行
             rowIndex++;
         }
-        // PLM 2026-11-05：仅标签列、无 Field 列，产品返回 507；改为断言拒绝。
-        assertNoFieldColumnRejected(tablet);
+        // 插入数据
+        try {
+            session.insert(tablet);
+            Assert.fail("Insert without FIELD column should fail");
+        } catch (StatementExecutionException e) {
+            Assert.assertEquals(e.getMessage(), NO_FIELD_COLUMN_ERROR);
+        }
+
+        // 计算实际数据的行数
+        try (SessionDataSet dataSet = session.executeQueryStatement("select * from insertOnlyTag")) {
+            while (dataSet.hasNext()) {
+                dataSet.next();
+                actual++;
+            }
+        }
+        // 判断是否符合预期
+        Assert.assertEquals(
+                actual, 0, "A rejected insert without FIELD columns must not create rows");
     }
 
     /**
@@ -1058,8 +1076,24 @@ public class TestInsertNormal extends BaseTestSuiteTableModel {
             // 切换到下一行
             rowIndex++;
         }
-        // PLM 2026-11-05：仅属性列、无 Field 列，产品返回 507；改为断言拒绝。
-        assertNoFieldColumnRejected(tablet);
+        // 插入数据
+        try {
+            session.insert(tablet);
+            Assert.fail("Insert without FIELD column should fail");
+        } catch (StatementExecutionException e) {
+            Assert.assertEquals(e.getMessage(), NO_FIELD_COLUMN_ERROR);
+        }
+
+        // 计算实际数据的行数
+        try (SessionDataSet dataSet = session.executeQueryStatement("select * from insertOnlyAttr")) {
+            while (dataSet.hasNext()) {
+                dataSet.next();
+                actual++;
+            }
+        }
+        // 判断是否符合预期
+        Assert.assertEquals(
+                actual, 0, "A rejected insert without FIELD columns must not create rows");
     }
 
     /**
@@ -1167,8 +1201,24 @@ public class TestInsertNormal extends BaseTestSuiteTableModel {
             // 切换到下一行
             rowIndex++;
         }
-        // PLM 2026-11-05：仅标签与属性列、无 Field 列，产品返回 507；改为断言拒绝。
-        assertNoFieldColumnRejected(tablet);
+        // 插入数据
+        try {
+            session.insert(tablet);
+            Assert.fail("Insert without FIELD column should fail");
+        } catch (StatementExecutionException e) {
+            Assert.assertEquals(e.getMessage(), NO_FIELD_COLUMN_ERROR);
+        }
+
+        // 计算实际数据的行数
+        try (SessionDataSet dataSet = session.executeQueryStatement("select * from insertOnlyTagAndAttr")) {
+            while (dataSet.hasNext()) {
+                dataSet.next();
+                actual++;
+            }
+        }
+        // 判断是否符合预期
+        Assert.assertEquals(
+                actual, 0, "A rejected insert without FIELD columns must not create rows");
     }
 
     /**
