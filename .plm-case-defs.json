@@ -4555,6 +4555,162 @@
       ],
       "plmCaseId": "TimechoDB-2728",
       "plmId": 7299
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testBuilderApiAndDefaults",
+      "name": "TC934-02 Builder API 与默认值（SessionPool 可读 getter；TableSessionPool 以行为/反射核对）",
+      "description": "验证 SessionPool.Builder 与 TableSessionPoolBuilder 新增 coreSize(int)、maxIdleTimeInMs(long)；默认 0/0；SessionPool 通过公共 getCoreSize()/getMaxIdleTimeInMs() 读取；TableSessionPool 无公共 getter，通过反射/子类读取内部 sessionPool 配置或行为验证",
+      "priority": "P0",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13704",
+      "plmId": 19026
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIllegalArgumentsAndBoundary",
+      "name": "TC934-03 非法参数校验与合法边界（maxSize<=0 等精确消息）",
+      "description": "验证 validatePoolConfig：maxSize<=0、coreSize<0、coreSize>maxSize、maxIdleTimeInMs<0 抛 IllegalArgumentException；边界 coreSize=0、coreSize=maxSize、maxIdleTimeInMs=0 合法",
+      "priority": "P0",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13705",
+      "plmId": 19027
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testDefaultConfigKeepsIdleConnections",
+      "name": "TC934-04 默认配置（0/0）行为兼容：空闲连接不回收",
+      "description": "验证不显式设置 coreSize/maxIdleTimeInMs（0/0）时与旧版一致：空闲连接保持、不启动 SessionPoolIdleEvictor 线程",
+      "priority": "P0",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13706",
+      "plmId": 19028
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIdleEvictionToCoreSize",
+      "name": "TC934-06 空闲回收至 coreSize：maxSize=3/coreSize=1/maxIdleTime=2000ms",
+      "description": "验证空闲超时后关闭多余空闲连接至 coreSize：并发借满 3 归还，等待 > maxIdleTime+检查间隔后总连接数降为 1",
+      "priority": "P0",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13708",
+      "plmId": 19030
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testRetainCoreSizeAndRefreshIdleTimer",
+      "name": "TC934-07 不回收 coreSize 及以下 & 归还后重新计时（断言刷新连接留存）",
+      "description": "验证总连接数 ≤ coreSize 不回收；归还后空闲计时重新开始（间隔内再次借用不被回收）；断言被重新借用的连接（ISession 标识）在后续回收后留存而最旧连接被回收",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13709",
+      "plmId": 19031
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEvictionEnableConditionsAndCheckInterval",
+      "name": "TC934-08 回收启用条件与检查间隔边界",
+      "description": "验证仅当 maxIdleTimeInMs>0 且 coreSize<maxSize 时启动回收；检查间隔 max(1000ms, min(maxIdleTime/2, 60000ms))",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13710",
+      "plmId": 19032
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testConcurrentBorrowReturnWithEviction",
+      "name": "TC934-09 并发借还/等待线程与回收并存",
+      "description": "验证并发借还、等待超时期间发生空闲回收，notifyAll 唤醒等待线程并可新建连接，无死锁/泄漏",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13711",
+      "plmId": 19033
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCloseRaceAndClosedPool",
+      "name": "TC934-10 关闭竞态与关闭池（实际异常消息 + 单测证据标注）",
+      "description": "验证等待借连接期间关闭池抛连接池已关闭异常（英文消息 `Session pool is closed`，中文 `Session 连接池已关闭`；常量为 SESSION_POOL_IS_CLOSED）且不泄漏会话；close() 同步关闭 idleEvictor；poll 后被关闭的竞态以 SessionPoolTest 的 BlockingAfterPollDeque 单测证据标注",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13712",
+      "plmId": 19034
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolConfigAndEviction",
+      "name": "TC934-11 TableSessionPool 配置与空闲回收生效（含建库建表与 database 配置）",
+      "description": "验证 TableSessionPoolBuilder 配置 coreSize/maxIdleTimeInMs 后建表读写正常、空闲回收至 coreSize",
+      "priority": "P0",
+      "model": "表模型",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13713",
+      "plmId": 19035
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEnterpriseTableSessionPoolBuilderChainStaticType",
+      "name": "TC934-12 企业版 com.timecho Builder 封装核对（含返回对象类型）",
+      "description": "核对 com.timecho SessionPool.Builder 已转发 coreSize/maxIdleTimeInMs；com.timecho TableSessionPoolBuilder 未 override 同名方法时链式调用 coreSize().maxIdleTimeInMs() 的返回类型与 build() 行为、build 返回对象类型是否符合预期",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13714",
+      "plmId": 19036
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testWorkorderBigObjectMemoryEviction",
+      "name": "TC934-13 工单场景（单机缩放）：多连接池写大对象后空闲回收释放内存（两组对照）",
+      "description": "模拟企业-002046：多线程各自连接池写入大对象；对比「默认 0/0 无回收」与「coreSize=0,maxIdleTimeInMs=2000 启用回收」两组客户端堆与连接数；验证回收后连接数/堆回落、数据正确",
+      "priority": "P1",
+      "model": "表模型",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13715",
+      "plmId": 19037
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCoreSizeLazyCreation",
+      "name": "TC934-16 coreSize 懒创建（不预热）验证",
+      "description": "验证池不会在构建时预建 coreSize 个连接（懒创建）：构建后连接数为 0；首次借出才创建；归还后等待期间总连接数 ≤ coreSize 不回收",
+      "priority": "P1",
+      "model": "通用",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13718",
+      "plmId": 19040
+    },
+    {
+      "target": "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolCloseAndEvictorCleanup",
+      "name": "TC934-17 TableSessionPool 关闭与空闲回收线程清理",
+      "description": "验证 TableSessionPool 启用回收后关闭池：连接全部关闭、idleEvictor 线程退出、后续操作报连接池已关闭",
+      "priority": "P1",
+      "model": "表模型",
+      "featurePaths": [
+        "接口模块/Java 原生接口/SessionPool"
+      ],
+      "plmCaseId": "TimechoDB-13719",
+      "plmId": 19041
     }
   ]
 }

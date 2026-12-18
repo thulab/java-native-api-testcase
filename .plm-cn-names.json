@@ -377,5 +377,18 @@
   "TimechoDB-2725": "树模型-时间序列参数｜创建单条序列_别名为 null",
   "TimechoDB-2726": "树模型-时间序列参数｜创建单条序列_属性为 null",
   "TimechoDB-2727": "树模型-时间序列参数｜创建单条序列_属性列为 null",
-  "TimechoDB-2728": "树模型-时间序列参数｜创建单条序列_标签为 null"
+  "TimechoDB-2728": "树模型-时间序列参数｜创建单条序列_标签为 null",
+  "TimechoDB-13704": "TC934-02 Builder API 与默认值（SessionPool 可读 getter；TableSessionPool 以行为/反射核对）",
+  "TimechoDB-13705": "TC934-03 非法参数校验与合法边界（maxSize<=0 等精确消息）",
+  "TimechoDB-13706": "TC934-04 默认配置（0/0）行为兼容：空闲连接不回收",
+  "TimechoDB-13708": "TC934-06 空闲回收至 coreSize：maxSize=3/coreSize=1/maxIdleTime=2000ms",
+  "TimechoDB-13709": "TC934-07 不回收 coreSize 及以下 & 归还后重新计时（断言刷新连接留存）",
+  "TimechoDB-13710": "TC934-08 回收启用条件与检查间隔边界",
+  "TimechoDB-13711": "TC934-09 并发借还/等待线程与回收并存",
+  "TimechoDB-13712": "TC934-10 关闭竞态与关闭池（实际异常消息 + 单测证据标注）",
+  "TimechoDB-13713": "TC934-11 TableSessionPool 配置与空闲回收生效（含建库建表与 database 配置）",
+  "TimechoDB-13714": "TC934-12 企业版 com.timecho Builder 封装核对（含返回对象类型）",
+  "TimechoDB-13715": "TC934-13 工单场景（单机缩放）：多连接池写大对象后空闲回收释放内存（两组对照）",
+  "TimechoDB-13718": "TC934-16 coreSize 懒创建（不预热）验证",
+  "TimechoDB-13719": "TC934-17 TableSessionPool 关闭与空闲回收线程清理"
 }

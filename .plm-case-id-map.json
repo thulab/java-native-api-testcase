@@ -1136,6 +1136,45 @@
     ],
     "TimechoDB-2728": [
       "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullTags_error"
+    ],
+    "TimechoDB-13704": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testBuilderApiAndDefaults"
+    ],
+    "TimechoDB-13705": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIllegalArgumentsAndBoundary"
+    ],
+    "TimechoDB-13706": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testDefaultConfigKeepsIdleConnections"
+    ],
+    "TimechoDB-13708": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIdleEvictionToCoreSize"
+    ],
+    "TimechoDB-13709": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testRetainCoreSizeAndRefreshIdleTimer"
+    ],
+    "TimechoDB-13710": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEvictionEnableConditionsAndCheckInterval"
+    ],
+    "TimechoDB-13711": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testConcurrentBorrowReturnWithEviction"
+    ],
+    "TimechoDB-13712": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCloseRaceAndClosedPool"
+    ],
+    "TimechoDB-13713": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolConfigAndEviction"
+    ],
+    "TimechoDB-13714": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEnterpriseTableSessionPoolBuilderChainStaticType"
+    ],
+    "TimechoDB-13715": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testWorkorderBigObjectMemoryEviction"
+    ],
+    "TimechoDB-13718": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCoreSizeLazyCreation"
+    ],
+    "TimechoDB-13719": [
+      "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolCloseAndEvictorCleanup"
     ]
   },
   "revmap": {
@@ -1517,7 +1556,20 @@
     "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullAlias_error": "TimechoDB-2725",
     "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullAttrs_error": "TimechoDB-2726",
     "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullProps_error": "TimechoDB-2727",
-    "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullTags_error": "TimechoDB-2728"
+    "org.apache.iotdb.api.test.tree.timeseries.TestTimeSeriesParams::testCreateTimeSeries_nullTags_error": "TimechoDB-2728",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testBuilderApiAndDefaults": "TimechoDB-13704",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIllegalArgumentsAndBoundary": "TimechoDB-13705",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testDefaultConfigKeepsIdleConnections": "TimechoDB-13706",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testIdleEvictionToCoreSize": "TimechoDB-13708",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testRetainCoreSizeAndRefreshIdleTimer": "TimechoDB-13709",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEvictionEnableConditionsAndCheckInterval": "TimechoDB-13710",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testConcurrentBorrowReturnWithEviction": "TimechoDB-13711",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCloseRaceAndClosedPool": "TimechoDB-13712",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolConfigAndEviction": "TimechoDB-13713",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testEnterpriseTableSessionPoolBuilderChainStaticType": "TimechoDB-13714",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testWorkorderBigObjectMemoryEviction": "TimechoDB-13715",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testCoreSizeLazyCreation": "TimechoDB-13718",
+    "org.apache.iotdb.api.test.tree.session.TestSessionPoolIdleConfig::testTableSessionPoolCloseAndEvictorCleanup": "TimechoDB-13719"
   },
   "aliases": {}
 }
