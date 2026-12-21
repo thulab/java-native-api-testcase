@@ -1,0 +1,10 @@
+{
+  "TimechoDB-2538": {
+    "reason": "TestDynamicTemplateMin 整类实际耗时约 700s（76 上 2.0.12.1 实测），超过默认 600s 类超时，曾误判为挂起并 skipRun；设 1200s 后真实执行并通过（6.0s）",
+    "timeoutSec": 1200
+  },
+  "TimechoDB-2539": {
+    "reason": "TestDynamicTemplateMin 整类实际耗时约 700s（76 上 2.0.12.1 实测，本用例 694.8s），超过默认 600s 类超时，曾误判为挂起并 skipRun；设 1200s 后真实执行并通过",
+    "timeoutSec": 1200
+  }
+}

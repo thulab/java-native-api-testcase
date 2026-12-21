@@ -41,6 +41,8 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
      */
     private void testCreateTimeSeries_tags(int value) throws IoTDBConnectionException, StatementExecutionException {
         String path = "root.t1.pros" + value;
+        // PLM 2026-11-04：显式建库并等 schema region 可用，避免自动建库后立即 906。
+        createDatabaseAwaitReady("root.t1");
         for (int i = 0; i < value; i++) {
 //            props.put("prop_" + i, "弹出模板" + i);
             tags.put("tag_" + i, "竖编辑模式" + i);
@@ -69,7 +71,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
         int count = getTimeSeriesCount("", false);
         String database = "root.testDuplicate";
         String path = database + ".device.s_name";
-        session.createDatabase(database);
+        createDatabaseAwaitReady(database);
         session.createTimeseries(path, TSDataType.BOOLEAN, TSEncoding.PLAIN, CompressionType.UNCOMPRESSED);
         count++;
         assert count == getTimeSeriesCount("", verbose):"创建TS成功";
@@ -86,7 +88,10 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
         assert count == countLines("show timeseries", verbose):"删除成功";
         session.deleteDatabase(database);
     }
-    @DataProvider(name = "createSingleTimeSeriesNormal", parallel = true)
+    // PLM 2026-11-05：142 行 DataProvider 并发会同时建库/建序列，单机 K8s 实例
+    // 的 region 分配排队后，后续 createDatabaseAwaitReady 会等满超时仍 906。
+    // 本类数据量不大，改为串行执行，优先保证稳定性。
+    @DataProvider(name = "createSingleTimeSeriesNormal", parallel = false)
     private Iterator<Object[]> getSingleTimeSeriesNormal() throws IOException {
         return new CustomDataProvider().load("data/tree/timeseries-single.csv").getData();
     }
@@ -94,7 +99,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
     public void testSingle() throws IoTDBConnectionException, StatementExecutionException {
         String database = "root.sg.d1";
         String path = database + ".ts1.boolean";
-        session.createDatabase(database);
+        createDatabaseAwaitReady(database);
         session.createTimeseries(path, TSDataType.TEXT, TSEncoding.DICTIONARY,CompressionType.GZIP);
         insertRecordSingle(path, TSDataType.TEXT, false, null);
         session.deleteTimeseries(path);
@@ -117,7 +122,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
             s.deleteTimeseries(device+"."+tsName);
         }
     }
-    @DataProvider(name = "createSingleTimeSeriesError", parallel = true)
+    @DataProvider(name = "createSingleTimeSeriesError", parallel = false)
     private Iterator<Object[]> getSingleTimeSeriesError() throws IOException {
         return new CustomDataProvider().load("data/tree/timeseries-single-error.csv").getData();
     }
@@ -133,6 +138,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
     @Test(priority = 22)
     public void testDeviceAsTS() throws IoTDBConnectionException, StatementExecutionException {
         String device = "root.sgt.d1";
+        createDatabaseAwaitReady("root.sgt");
         session.createTimeseries(device+".s1", TSDataType.FLOAT, TSEncoding.GORILLA, CompressionType.SNAPPY);
         assertTSExists(device+".s1", verbose);
         Assert.assertThrows(StatementExecutionException.class, ()->{
@@ -144,6 +150,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
     @Test(priority = 23)
     public void testDuplicateTS() throws IoTDBConnectionException, StatementExecutionException {
         String path = "root.error.`6`.`timecho.com`";
+        createDatabaseAwaitReady("root.error");
         session.createTimeseries(path, TSDataType.TEXT, TSEncoding.PLAIN, CompressionType.GZIP);
         assertTSExists(path, verbose);
         Assert.assertThrows(StatementExecutionException.class, ()->{
@@ -230,7 +237,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
         testCreateTimeSeries_tags(701);
     }
 
-    @DataProvider(name = "deleteTimeSeriesError", parallel = true)
+    @DataProvider(name = "deleteTimeSeriesError", parallel = false)
     private Iterator<Object[]> getDeleteTimeSeriesError() throws IOException {
         return new CustomDataProvider().load("data/tree/timeseries-delete-error.csv").getData();
     }
