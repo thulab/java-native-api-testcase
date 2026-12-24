@@ -30,6 +30,13 @@
             <artifactId>isession-parent</artifactId>
             <version>${iotdb.version}</version>
         </dependency>
+        <!-- TimechoDB 企业版客户端封装（com.timecho.*，含 com.timecho.iotdb.session.pool.TableSessionPoolBuilder），
+             供 TC934-12（TimechoDB-13714）等企业版封装核对用例使用；由产品源码构建 timecho-session 模块产出。 -->
+        <dependency>
+            <groupId>com.timecho.iotdb</groupId>
+            <artifactId>iotdb-session</artifactId>
+            <version>${iotdb.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
