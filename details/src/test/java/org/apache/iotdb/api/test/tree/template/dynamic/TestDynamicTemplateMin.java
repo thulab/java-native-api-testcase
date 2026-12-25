@@ -87,7 +87,10 @@ public class TestDynamicTemplateMin extends BaseTestSuiteTreeModel {
     }
 
     private void business(List<Object>... structs) throws IoTDBConnectionException, IOException, StatementExecutionException {
-        // 初始化（准备）
+        // 初始化（准备）：每次从干净状态开始，避免前序方法失败遗留的字段污染本次执行。
+        schemaList_more.clear();
+        devicePaths.clear();
+        databases.clear();
         List<String> paths = new ArrayList<>(3);
         for (int i = 0; i < schemaList_org.size(); i++) {
             schemaList_more.add(schemaList_org.get(i));
@@ -105,6 +108,8 @@ public class TestDynamicTemplateMin extends BaseTestSuiteTreeModel {
                 createDatabaseAwaitReady(databases.get(i));
             }
         }
+        // createDatabaseAwaitReady 的就绪探测序列删除是异步的，等待删完再继续后续计数/挂模板断言。
+        awaitAsyncTimeseriesDeletionIdle();
         String database = databases.get(0);
         String device = "";
         int expectTSCountEach = 0;
@@ -352,10 +357,15 @@ public class TestDynamicTemplateMin extends BaseTestSuiteTreeModel {
         }
         // 删除普通序列
         device = devicePaths.get(0);
+        awaitAsyncTimeseriesDeletionIdle();
         int tsCount = getTimeSeriesCount(database + ".**", verbose);
         session.executeNonQueryStatement("delete timeseries " + device + ".**");
-        assert getTimeSeriesCount(device + ".**", verbose) == 0 : "删除成功";
-        assert tsCount - 10 == getTimeSeriesCount(database + ".**", verbose) : "删除成功,其他不影响";
+        awaitAsyncTimeseriesDeletionIdle();
+        int remainingDeviceCount = getTimeSeriesCount(device + ".**", verbose);
+        assert remainingDeviceCount == 0 : "删除成功, actual=" + remainingDeviceCount;
+        int remainingDbCount = getTimeSeriesCount(database + ".**", verbose);
+        assert tsCount - 10 == remainingDbCount
+                : "删除成功,其他不影响 expect=" + (tsCount - 10) + ", actual=" + remainingDbCount + ", before=" + tsCount;
         insertTabletMulti(devicePaths.get(1), schemaList_org, 20, isAligned);
         devicePaths.remove(0);
 

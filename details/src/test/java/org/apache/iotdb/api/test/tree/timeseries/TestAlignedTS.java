@@ -185,6 +185,7 @@ public class TestAlignedTS extends BaseTestSuiteTreeModel {
     public void testDropTimeseries() throws IoTDBConnectionException, StatementExecutionException {
         assert true == session.checkTimeseriesExists(device + ".s_boolean") : "TS boolean exists";
         session.deleteTimeseries(device + ".*");
+        awaitAsyncTimeseriesDeletionIdle();
         assert false == session.checkTimeseriesExists(device + ".s_boolean") : "TS boolean 已删除";
     }
 

@@ -427,6 +427,76 @@ public class BaseTestSuiteTreeModel {
         }
     }
 
+    /** 异步删除时间序列等待上限（毫秒），可用 -Dplm.async-delete-timeout-ms 覆盖。 */
+    private static final long PLM_ASYNC_DELETE_TIMEOUT_MS =
+            Long.getLong("plm.async-delete-timeout-ms", 300_000L);
+
+    /**
+     * 2.0.14+ 默认异步删除时间序列：deleteTimeseries 返回后 schema 可能仍在删除中。
+     * 等待所有异步删除任务结束（旧版本无 SHOW DELETE TIMESERIES PROGRESS 时直接返回，
+     * 保持同步删除语义不变）。
+     */
+    protected void awaitAsyncTimeseriesDeletionIdle()
+            throws IoTDBConnectionException, StatementExecutionException {
+        awaitAsyncTimeseriesDeletionIdle(PLM_ASYNC_DELETE_TIMEOUT_MS);
+    }
+
+    protected void awaitAsyncTimeseriesDeletionIdle(long timeoutMs)
+            throws IoTDBConnectionException, StatementExecutionException {
+        final long deadline = System.currentTimeMillis() + timeoutMs;
+        long sleepMs = 100L;
+        while (true) {
+            int pending = 0;
+            try (SessionDataSet dataSet = session.executeQueryStatement("show delete timeseries progress")) {
+                while (dataSet.hasNext()) {
+                    RowRecord row = dataSet.next();
+                    List<org.apache.tsfile.read.common.Field> fields = row.getFields();
+                    String state = fields.size() > 3 && fields.get(3) != null
+                            ? fields.get(3).toString() : "";
+                    // 已完成的任务（SUCCESS/FAILED/ROLLEDBACK）会保留在进度列表里，只等待未完成状态。
+                    if (!"SUCCESS".equals(state) && !"FAILED".equals(state) && !"ROLLEDBACK".equals(state)) {
+                        pending++;
+                    }
+                }
+            } catch (StatementExecutionException e) {
+                // 旧版本无该语句（删除为同步语义），无需等待；直接返回保持兼容。
+                logger.debug("[plm] show delete timeseries progress 不可用，跳过异步删除等待：" + e.getMessage());
+                return;
+            }
+            if (pending == 0) {
+                return;
+            }
+            if (System.currentTimeMillis() >= deadline) {
+                logger.warn("[plm] 等待异步删除时间序列超时（" + timeoutMs + "ms），剩余异步任务 " + pending + " 个");
+                return;
+            }
+            sleepQuietly(sleepMs);
+            sleepMs = Math.min(sleepMs * 2, 1_000L);
+        }
+    }
+
+    /** 删除时间序列；若与进行中的异步删除任务重叠（304），等待后重试。 */
+    protected void deleteTimeseriesWithRetry(String pathPattern)
+            throws IoTDBConnectionException, StatementExecutionException {
+        final long deadline = System.currentTimeMillis() + PLM_ASYNC_DELETE_TIMEOUT_MS;
+        while (true) {
+            try {
+                session.deleteTimeseries(pathPattern);
+                return;
+            } catch (StatementExecutionException e) {
+                final String message = e.getMessage();
+                final boolean overlap = message != null
+                        && (message.contains("304")
+                        || message.contains("Some other asynchronous task is deleting target timeseries"));
+                if (!overlap || System.currentTimeMillis() >= deadline) {
+                    throw e;
+                }
+                logger.warn("[plm] 删除时间序列命中异步删除任务重叠，等待后重试：" + pathPattern + " -> " + message);
+                sleepQuietly(500L);
+            }
+        }
+    }
+
     @FunctionalInterface
     protected interface SqlOperation {
         void run() throws IoTDBConnectionException, StatementExecutionException;

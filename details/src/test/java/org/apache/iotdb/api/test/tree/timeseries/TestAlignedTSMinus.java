@@ -161,6 +161,7 @@ public class TestAlignedTSMinus extends BaseTestSuiteTreeModel {
     public void testMinusTS() throws IoTDBConnectionException, StatementExecutionException {
         assert 6 == getTimeSeriesCount(device + ".*", false) : "删除TS前，TS数量";
         session.deleteTimeseries(device + ".s_boolean");
+        awaitAsyncTimeseriesDeletionIdle();
         assert 5 == getTimeSeriesCount(device + ".*", false) : "删除TS后，TS数量";
         measurements.remove(0);
         dataTypes.remove(0);
@@ -216,6 +217,7 @@ public class TestAlignedTSMinus extends BaseTestSuiteTreeModel {
     public void testDropTimeseries() throws IoTDBConnectionException, StatementExecutionException {
         assert true == session.checkTimeseriesExists(device + ".s_int") : "TS int exists";
         session.deleteTimeseries(device + ".*");
+        awaitAsyncTimeseriesDeletionIdle();
         assert false == session.checkTimeseriesExists(device + ".s_int") : "TS int 已删除";
     }
 

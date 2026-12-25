@@ -81,6 +81,7 @@ public class TestTimeSeriesMulti extends TimeSeriesBaseTestSuite {
         assert 1 == getTimeSeriesCount(device + "." + tsName, verbose) : "创建成功";
         insertRecordSingle(device + "." + tsName, (TSDataType) result.get(0), false, alias);
         session.deleteTimeseries(paths);
+        awaitAsyncTimeseriesDeletionIdle();
         assert 0 == getTimeSeriesCount(device + "." + tsName, verbose) : "清理成功";
     }
 
@@ -142,6 +143,8 @@ public class TestTimeSeriesMulti extends TimeSeriesBaseTestSuite {
 
     @Test(priority = 43)
     public void testCreateTimeSeriesMultiAligned_inBatch() throws IOException, IoTDBConnectionException, StatementExecutionException {
+        // 等待前序用例的异步删除全部完成，避免同名路径重建报 505 别名已存在。
+        awaitAsyncTimeseriesDeletionIdle();
         List<String> paths = null;
         List<String> deletePaths = new ArrayList<>();
         List<TSDataType> tsDataTypes = null;
@@ -173,6 +176,7 @@ public class TestTimeSeriesMulti extends TimeSeriesBaseTestSuite {
             alias.add(line[8] == null ? null : line[8].toString());
         }
         session.deleteTimeseries(deletePaths);
+        awaitAsyncTimeseriesDeletionIdle();
 //        assert 0 == getTimeSeriesCount("", verbose) : "清理成功";
     }
 

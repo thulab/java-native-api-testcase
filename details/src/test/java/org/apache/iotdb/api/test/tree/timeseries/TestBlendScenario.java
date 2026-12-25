@@ -229,6 +229,7 @@ public class TestBlendScenario extends BaseTestSuiteTreeModel {
         for (int index = 2; index < 4; index++) {
             assert 6 == getTimeSeriesCount(devices[index] + ".*", true) : "删除前TimeSeries为6:" + devices[index];
             session.deleteTimeseries(devices[index] + ".*");
+            awaitAsyncTimeseriesDeletionIdle();
             assert 0 == getTimeSeriesCount(devices[index] + ".*", true) : "删除后TimeSeries为0:" + devices[index];
         }
     }

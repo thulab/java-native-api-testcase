@@ -128,6 +128,8 @@ public class TestDynamicTemplateMulti extends BaseTestSuiteTreeModel {
         session.createSchemaTemplate(t);
         List<String> d = new ArrayList<>(1);
         d.add(database + ".device");
+        // createDatabaseAwaitReady 的就绪探测序列删除是异步的，需等待删除完成再挂载模板。
+        awaitAsyncTimeseriesDeletionIdle();
         session.setSchemaTemplate(templateName_clean, database);
         session.createTimeseriesUsingSchemaTemplate(d);
         assert 1 == getTimeSeriesCount(database + ".**", verbose) : "激活成功, ts:1";

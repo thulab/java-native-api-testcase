@@ -72,6 +72,8 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
         String database = "root.testDuplicate";
         String path = database + ".device.s_name";
         createDatabaseAwaitReady(database);
+        // 就绪探测序列是异步删除的，等待删除完成再做全量序列计数，避免计数偏大。
+        awaitAsyncTimeseriesDeletionIdle();
         session.createTimeseries(path, TSDataType.BOOLEAN, TSEncoding.PLAIN, CompressionType.UNCOMPRESSED);
         count++;
         assert count == getTimeSeriesCount("", verbose):"创建TS成功";
@@ -84,6 +86,7 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
         List<String> paths = new ArrayList<>(1);
         paths.add(path);
         session.deleteTimeseries(paths);
+        awaitAsyncTimeseriesDeletionIdle();
         count--;
         assert count == countLines("show timeseries", verbose):"删除成功";
         session.deleteDatabase(database);
@@ -169,6 +172,8 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
     }
     @Test(priority = 40, dataProvider = "createSingleTimeSeriesNormal")
     public void testCreateSingleTimeSeriesAligned_normal(String device, String tsName, String datatypeStr, String encodingStr, String compressStr, Map<String, String> props, Map<String, String> tags, Map<String, String> attrs, String alias, String msg) throws IoTDBConnectionException, StatementExecutionException, IOException {
+        // 前面 testDeleteSingleTimeSeries_normal 等用例异步删除的序列需全部删完，否则同名重建报 505 别名已存在。
+        awaitAsyncTimeseriesDeletionIdle();
         List<Object> result = translateString2Type(datatypeStr, encodingStr, compressStr);
         List<String> tsList = new ArrayList<>(1);
         List<String> aliasList = new ArrayList<>(1);
@@ -189,9 +194,10 @@ public class TestTimeSeries extends TimeSeriesBaseTestSuite {
     private Iterator<Object[]> deleteNormal_wildcard() throws IOException {
         return new CustomDataProvider().load("data/tree/timeseries-delete.csv").getData();
     }
-   @Test(priority = 41, dataProvider = "deleteNormalWildcard")
+    @Test(priority = 41, dataProvider = "deleteNormalWildcard")
     public void testDeleteMultiTS(String path, String msg) throws IoTDBConnectionException, StatementExecutionException {
-        session.deleteTimeseries(path);
+        deleteTimeseriesWithRetry(path);
+        awaitAsyncTimeseriesDeletionIdle();
     }
 
     /**

@@ -37,6 +37,43 @@ public class TestSessionNormal {
     }
 
     /**
+     * 2.0.14+ 默认异步删除时间序列：等待异步删除任务全部结束，避免紧接着删除数据库触发冲突。
+     * 旧版本无 SHOW DELETE TIMESERIES PROGRESS 语句时直接返回（同步删除语义）。
+     */
+    private void awaitAsyncTimeseriesDeletionIdle(Session session)
+            throws IoTDBConnectionException, StatementExecutionException {
+        long deadline = System.currentTimeMillis() + 120_000L;
+        long sleepMs = 100L;
+        while (true) {
+            int pending = 0;
+            try (SessionDataSet dataSet = session.executeQueryStatement("show delete timeseries progress")) {
+                while (dataSet.hasNext()) {
+                    RowRecord row = dataSet.next();
+                    java.util.List<org.apache.tsfile.read.common.Field> fields = row.getFields();
+                    String state = fields.size() > 3 && fields.get(3) != null
+                            ? fields.get(3).toString() : "";
+                    // 已完成的任务（SUCCESS/FAILED/ROLLEDBACK）会保留在进度列表里，只等待未完成状态。
+                    if (!"SUCCESS".equals(state) && !"FAILED".equals(state) && !"ROLLEDBACK".equals(state)) {
+                        pending++;
+                    }
+                }
+            } catch (StatementExecutionException e) {
+                return;
+            }
+            if (pending == 0 || System.currentTimeMillis() >= deadline) {
+                return;
+            }
+            try {
+                Thread.sleep(sleepMs);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            sleepMs = Math.min(sleepMs * 2, 1_000L);
+        }
+    }
+
+    /**
      * 测试Session会话是否构建正常
      */
     private void testValidity(Session session, String databaseNameSuffix) throws IoTDBConnectionException, StatementExecutionException {
@@ -62,6 +99,7 @@ public class TestSessionNormal {
             assert found : "查询无结果，疑似数据未写入: " + deviceId;
             session.deleteData(path, Long.MAX_VALUE);
             session.deleteTimeseries(path);
+            awaitAsyncTimeseriesDeletionIdle(session);
         } catch (IoTDBConnectionException | StatementExecutionException e) {
             throw new RuntimeException(e);
         } finally {
